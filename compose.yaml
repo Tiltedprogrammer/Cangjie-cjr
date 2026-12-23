@@ -1,0 +1,22 @@
+  services:
+    sdk-base:
+      extends:
+        file: ../cangjie_sdk/compose.yaml
+        service: dev
+      image: cangjie-sdk-dev
+      profiles: [base]     # only used to build the image below
+    dev:
+      build:
+        context: .
+        additional_contexts:
+          sdk-base: service:sdk-base
+      working_dir: /translator
+      volumes:
+        - ../cangjie_sdk:/workspace
+        - .:/translator
+      command: tail -f /dev/null
+      init: true
+      environment:
+          CANGJIE_HOME: /workspace/cangjie_compiler/output
+          PATH: /workspace/cangjie_compiler/output/bin:/workspace/cangjie_compiler/output/tools/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          LD_LIBRARY_PATH: /workspace/cangjie_compiler/output/runtime/lib/linux_aarch64_cjnative:/workspace/cangjie_compiler/output/tools/lib

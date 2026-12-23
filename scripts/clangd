@@ -1,0 +1,6 @@
+#!/bin/sh
+# Run clangd in the dev container, translating paths to and from the host.
+root=$(cd "$(dirname "$0")/.." && pwd -P) || exit 1
+sdk=$(cd "$root/../cangjie_sdk" && pwd -P) || exit 1
+exec docker exec -i cjr-translator-dev-1 clangd --background-index \
+    "--path-mappings=$root=/translator,$sdk=/workspace" "$@"
