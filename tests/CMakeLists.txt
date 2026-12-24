@@ -1,4 +1,11 @@
-# Each cases/NAME.cj is compiled to CHIR and translated, and the output is
+# Unit tests: every unit/*.cpp file is built into one doctest executable.
+file(GLOB unit_sources CONFIGURE_DEPENDS unit/*.cpp)
+add_executable(unit-tests ${unit_sources})
+target_include_directories(unit-tests SYSTEM PRIVATE
+  ${PROJECT_SOURCE_DIR}/third_party/doctest)
+add_test(NAME unit COMMAND unit-tests)
+
+# Expected-output tests: each cases/NAME.cj is compiled to CHIR and translated, and the output is
 # compared with cases/NAME.expected.
 find_program(CJC cjc REQUIRED)
 
@@ -14,5 +21,5 @@ endforeach()
 # Build, then run all tests.
 add_custom_target(check
   COMMAND ${CMAKE_CTEST_COMMAND} --test-dir ${CMAKE_BINARY_DIR} --output-on-failure
-  DEPENDS cjr-translator
+  DEPENDS cjr-translator unit-tests
   USES_TERMINAL)

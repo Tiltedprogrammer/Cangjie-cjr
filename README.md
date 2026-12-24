@@ -86,8 +86,15 @@ Build and run all tests in the dev container:
 docker compose exec dev cmake --build build --target check
 ```
 
+There are two kinds of tests:
+
+- **Unit tests** in `tests/unit/`, written in C++ with
+  [doctest](https://github.com/doctest/doctest). New `.cpp` files there are
+  picked up automatically.
+- **Expected-output tests** in `tests/cases/`, which run the whole translator.
+
 Each `tests/cases/NAME.cj` is compiled to CHIR and translated, and the output is
-compared with `tests/cases/NAME.expected`. To add a test, write the `.cj` file,
+compared with `tests/cases/NAME.expected`. To add one, write the `.cj` file,
 then create its expected output and read it before committing:
 
 ```sh
