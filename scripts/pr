@@ -22,7 +22,9 @@ docker compose exec -T dev cmake --build build --target check
 git push -u origin "$branch"
 
 open_pr() {
-    gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty'
+    # --head matches only the branch name, so skip pull requests from forks.
+    gh pr list --head "$branch" --state open --json number,isCrossRepository \
+        --jq 'map(select(.isCrossRepository | not)) | .[0].number // empty'
 }
 number=$(open_pr)
 if [ -z "$number" ]; then
