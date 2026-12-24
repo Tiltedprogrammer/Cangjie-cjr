@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build, push the current branch, open a pull request if there is none, and
+# Build, test, push the current branch, open a pull request if there is none, and
 # start a local agent that reviews it. Usage: scripts/pr
 #
 # gh and the reviewer use a limited token from the macOS keychain that can
@@ -17,7 +17,7 @@ GH_TOKEN=$(security find-generic-password -s cjr-agent-gh -w) ||
     die "no 'cjr-agent-gh' token in the keychain"
 export GH_TOKEN
 
-docker compose exec -T dev cmake --build build
+docker compose exec -T dev cmake --build build --target check
 
 git push -u origin "$branch"
 

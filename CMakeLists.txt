@@ -17,3 +17,8 @@ set_target_properties(cangjie PROPERTIES
 
 add_executable(cjr-translator src/main.cpp)
 target_link_libraries(cjr-translator PRIVATE cangjie)
+
+include(CTest)
+if(BUILD_TESTING)
+  add_subdirectory(tests)
+endif()
