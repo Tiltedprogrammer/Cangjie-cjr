@@ -1,0 +1,36 @@
+#!/bin/sh
+# Build, test, push the current branch, open a pull request if there is none, and
+# start a local agent that reviews it. Usage: scripts/pr
+#
+# gh and the reviewer use a limited token from the macOS keychain that can
+# open and comment on pull requests but cannot merge them.
+set -eu
+cd "$(dirname "$0")/.."
+
+die() { echo "scripts/pr: $*" >&2; exit 1; }
+
+branch=$(git symbolic-ref --quiet --short HEAD) || die "not on a branch"
+[ "$branch" != main ] || die "switch to a feature branch first"
+[ -z "$(git status --porcelain)" ] || die "commit or stash your changes first"
+
+GH_TOKEN=$(security find-generic-password -s cjr-agent-gh -w) ||
+    die "no 'cjr-agent-gh' token in the keychain"
+export GH_TOKEN
+
+docker compose exec -T dev cmake --build build --target check
+
+git push -u origin "$branch"
+
+open_pr() {
+    # --head matches only the branch name, so skip pull requests from forks.
+    gh pr list --head "$branch" --state open --json number,isCrossRepository \
+        --jq 'map(select(.isCrossRepository | not)) | .[0].number // empty'
+}
+number=$(open_pr)
+if [ -z "$number" ]; then
+    gh pr create --base main --head "$branch" --fill
+    number=$(open_pr)
+fi
+[ -n "$number" ] || die "could not find the pull request for $branch"
+
+exec claude "/code-review $number --comment"

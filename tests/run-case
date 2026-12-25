@@ -1,0 +1,19 @@
+#!/bin/sh
+# Usage: run-case CJC TRANSLATOR SOURCE.cj WORKDIR
+# With UPDATE_EXPECTED=1, write the expected file instead of comparing.
+set -eu
+cjc=$1 translator=$2 source=$3 work=$4
+expected=${source%.cj}.expected
+name=$(basename "$source" .cj)
+
+mkdir -p "$work"
+cd "$work"
+rm -f "$name.chir" "$name.actual"
+"$cjc" --emit-chir=raw "$source" -o "$name.chir"
+"$translator" "$name.chir" > "$name.actual"
+
+if [ "${UPDATE_EXPECTED:-}" = 1 ]; then
+    cp "$name.actual" "$expected"
+else
+    diff -u "$expected" "$name.actual"
+fi
